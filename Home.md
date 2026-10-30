@@ -1,6 +1,6 @@
 # Q-Shape Scientific Documentation
 
-## Quantitative Shape Analyzer for Coordination Geometry
+## Quantitative Shape Analyzer for Coordination Geometry — version 1.6.0
 
 Q-Shape is a web-based tool for analyzing the geometry of coordination complexes using Continuous Shape Measures (CShM). This documentation provides in-depth scientific and algorithmic details for researchers and developers.
 
@@ -13,7 +13,7 @@ Q-Shape is a web-based tool for analyzing the geometry of coordination complexes
 1. **[Continuous Shape Measures](01-Continuous-Shape-Measures.md)**
    - Mathematical definition and derivation
    - Normalization and scale invariance
-   - Interpretation scale
+   - Numerical reporting domain
    - Historical context and key references
 
 2. **[Kabsch Algorithm & SVD](02-Kabsch-Algorithm-SVD.md)**
@@ -36,38 +36,30 @@ Q-Shape is a web-based tool for analyzing the geometry of coordination complexes
    - Coordinate definitions
    - Symmetry classifications
 
-### Quality Assessment
+### Structural Summaries
 
-5. **[Quality Metrics](05-Quality-Metrics.md)**
+5. **[Structural Summary Statistics](05-Structural-Summaries.md)**
    - Bond length statistics
-   - Angular distortion index
-   - Bond length uniformity
-   - Overall quality scores
-   - RMSD approximation
+   - Ligand-metal-ligand angle statistics
+   - Scientific reporting boundaries
 
 ### Special Cases
 
-6. **[Ring Detection & Hapticity](06-Ring-Detection-Hapticity.md)**
+6. **[Heuristic Planar-Cycle Descriptors](06-Ring-Detection-Hapticity.md)**
    - π-coordination handling
    - Aromatic ring detection
-   - Centroid representation
-   - Sandwich complex analysis
+   - Informational centroid and cycle-size descriptors
+   - No chemical hapticity or sandwich-topology assignment
 
 ---
 
 ## Quick Reference
 
-### CShM Interpretation Scale
+### CShM numerical reporting
 
-| CShM Value | Classification | Confidence |
-|------------|----------------|------------|
-| < 0.1 | Perfect | 100% |
-| 0.1 - 0.5 | Excellent | 95% |
-| 0.5 - 1.5 | Very Good | 90% |
-| 1.5 - 3.0 | Good | 80% |
-| 3.0 - 7.5 | Moderate | 60% |
-| 7.5 - 15.0 | Poor | 30% |
-| > 15.0 | No Match | 10% |
+Q-Shape reports finite CShM values in `[0, 100]`. Lower values indicate a
+closer match to a tested reference geometry. Q-Shape does not convert numerical
+ranges into qualitative classes, probabilities, or confidence estimates.
 
 ### Key Equations
 
@@ -76,9 +68,6 @@ $$S(Q, P) = 100 \times \min_{\{R, \pi\}} \frac{\sum_{i=1}^{N} |\mathbf{q}_i - R 
 
 **Kabsch Rotation:**
 $$R = V \cdot U^T \quad \text{where} \quad H = U \Sigma V^T$$
-
-**Approximate RMSD:**
-$$RMSD \approx \sqrt{\frac{CShM}{100}}$$
 
 ---
 
@@ -95,7 +84,7 @@ $$RMSD \approx \sqrt{\frac{CShM}{100}}$$
 │  1. COORDINATION SPHERE DETECTION                               │
 │     - Identify metal center                                      │
 │     - Find coordinating atoms within radius                      │
-│     - Detect rings and hapticity                                 │
+│     - Flag planar-cycle candidates (informational heuristic)     │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
                             ▼
@@ -133,8 +122,8 @@ $$RMSD \approx \sqrt{\frac{CShM}{100}}$$
 ┌─────────────────────────────────────────────────────────────────┐
 │  4. RESULTS RANKING                                             │
 │     - Sort geometries by CShM (lowest = best)                   │
-│     - Calculate quality metrics                                  │
-│     - Generate interpretation                                    │
+│     - Calculate structural summary statistics                    │
+│     - Validate the CShM reporting domain [0, 100]                │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
                             ▼
@@ -142,7 +131,7 @@ $$RMSD \approx \sqrt{\frac{CShM}{100}}$$
 │                       OUTPUT REPORT                              │
 │  - Best matching geometry                                        │
 │  - CShM values for all tested geometries                        │
-│  - Quality metrics (ADI, BLUI, OQS)                             │
+│  - Bond-length and angle summary statistics                     │
 │  - Visualization of aligned structures                          │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -199,36 +188,31 @@ $$RMSD \approx \sqrt{\frac{CShM}{100}}$$
 ### Technology Stack
 
 - **Frontend**: React.js, Three.js (3D visualization)
-- **Algorithms**: Pure JavaScript (no external math libraries)
+- **Algorithms**: JavaScript, including `munkres-js` for assignment
 - **SVD**: Custom Jacobi SVD implementation
-- **Workers**: Web Workers for background calculations
 
 ### Performance
 
-| Metric | Value |
-|--------|-------|
-| CShM per geometry | ~10 ms |
-| Full CN=6 analysis | ~50 ms |
-| Full CN=12 analysis | ~150 ms |
-| Memory footprint | < 50 MB |
+The retained evaluation includes serial timings for 45 bounded high-CN fits.
+See the [release README](../README.md#performance) and
+[reproduction data](../validation/reproduction/rc2-20261030/README.md) for the
+hardware, exact cases and limitations. These timings are not a complete
+browser-ranking benchmark.
+### Browser qualification
 
-### Browser Support
-
-- Chrome 88+
-- Firefox 85+
-- Safari 14+
-- Edge 88+
+The build targets current mainstream browser families, but the frozen
+cross-browser scientific qualification remains incomplete for `1.6.0`. See the
+[validation protocol](../validation/protocol.md) for the claim boundary.
 
 ---
 
 ## Contributing
 
-Q-Shape is designed for publication in peer-reviewed scientific journals. All algorithms and implementations follow best practices for:
-
-- **Numerical accuracy**: Double precision throughout
-- **Reproducibility**: Deterministic algorithms (no random initialization)
-- **Traceability**: Full provenance of reference geometries
-- **Documentation**: Complete scientific documentation
+Q-Shape is being prepared for peer-reviewed publication. Contributions should
+preserve explicit numerical domains, deterministic test fixtures where
+applicable, source-linked reference data, and the separation between
+engineering tests and scientific validation. Version 1.6.0 retains bounded numerical evidence; stable software distribution
+does not establish universal chemical validity or complete cross-browser qualification.
 
 ---
 
@@ -238,4 +222,4 @@ Q-Shape is open source software for academic and research use.
 
 ---
 
-*Last updated: December 2025*
+*Last updated: 30 October 2026*
